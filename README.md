@@ -20,7 +20,7 @@ brew install aws-cdk
 ```
 
 ## Project Structure
-The directory structure is a mixture of AWS SAM and AWS CDK components:
+The directory structure is a mixture of AWS CDK and AWS Lambda :
 
 ```
 ├── README.md                # Project documentation
@@ -37,8 +37,11 @@ The image below illustrates the workflow:
 
 ![Development Workflow](docs/images/IaC_tools.png)
 
-The main purpose of using SAM is for executing, debugging Lambda functions locally during development. 
-However, AWS SAM is not fully supported with the Go runtime, so CDK is the primary IaC tool. You can work around this by implementing a `main()` function in a separate file and calling it from `lambda_handler.go` if you want to debug locally.
+
+### Debug on Local
+The main purpose of using SAM is for executing, debugging Lambda functions locally during development.
+However, AWS SAM is not fully supported with the Go runtime. Therefor SAM won't be used in this project.
+You can work around this by implementing a `handler()` function in a separate file and calling it from `main_test.go` if you want to debug locally.
 
 ## Getting Started for Development
 
