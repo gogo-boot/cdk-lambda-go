@@ -1,6 +1,5 @@
-
-# AWS Lambda example with CDK  
-This project contains AWS Lambda functions written in Go, including a "Hello World" function and a Journey Update Mediator that processes MSK events and queries a database.
+# AWS Lambda Example with CDK
+This project contains AWS Lambda functions written in Go, including a simple "Hello World" function as an example.
 
 ## Prerequisites
 
@@ -14,52 +13,52 @@ This project contains AWS Lambda functions written in Go, including a "Hello Wor
 
 ### CDK CLI on Mac
 
-You can install AWS CDK CLI using Homebrew:
+You can install the AWS CDK CLI using Homebrew:
 
 ```bash
 brew install aws-cdk
 ```
 
 ## Project Structure
-The directory structure is mixture of AWS SAM and AWS CDK components:
+The directory structure is a mixture of AWS SAM and AWS CDK components:
 
 ```
 ├── README.md                # Project documentation
 ├── bin/
 │   └── my-lambda.ts         # CDK app entry point
 ├── lib/                     # CDK stack definitions
-├── env/                     # Environment variables directory
-│   └── .env.template        # Template for environment variables (committed)
-├── example-lambda/          # MSK consumer Lambda function
+├── example-lambda/          # Example Lambda function in Go
 └── docs/                    # Documentation assets
 ```
 
 ## Development Workflow
-To deploy Lambda function there are two main options: **CDK** or **SAM**.
-Image below illustrates the workflow:
+To deploy Lambda functions, there are two main options: **CDK** or **SAM**.
+The image below illustrates the workflow:
 
 ![Development Workflow](docs/images/IaC_tools.png)
 
-Our main Infrastructure as Code (IaC) is defined using AWS CDK, which allows us to manage
-and provision AWS resources through code. So deployments to production and staging environments are handled via CDK.
+The main purpose of using SAM is for executing, debugging Lambda functions locally during development. 
+However, AWS SAM is not fully supported with the Go runtime, so CDK is the primary IaC tool. You can work around this by implementing a `main()` function in a separate file and calling it from `lambda_handler.go` if you want to debug locally.
 
-Main purpose of using SAM is debugging the lambda functions locally during development. 
-it is buggy and not supported well. AWS SAM is not working correctly with Go runtime,
-so I chose CDK as main IaC tool. you can do workaround by implemnting main() function in separate file and call it from lambda_handler.go. if you want to debug it locally.
-
-## Environment Variables Setup for Local Development
-
-This project uses environment-specific `.env` files to manage configuration.
-Authentication and Authorization will be processed via AWS IAM roles.
-
-
-## Getting Started for development
+## Getting Started for Development
 
 ### 1. Install Dependencies
 
 ```bash
 npm install
-CDK_DOCKER=podman cdk synth
+```
+
+### CDK Synth
+
+Generate the CloudFormation template from the CDK code. It also builds the assets (Lambda code) and prepares everything for deployment.
+It builds Go Lambda functions using Docker or Podman to ensure a consistent build environment. The Docker image for compile is specified in `my-lambda-stack.ts`
+
+```bash
+cdk synth
+```
+#### Relevant Environment Variables for CDK
+```
+export CDK_DOCKER=podman   # In case you want to use Podman instead of Docker
 ```
 
 ### 2. Build the Lambda Functions
@@ -70,20 +69,15 @@ make -C example-lambda build
 
 ## Deployment
 
-### CDK Deployment 
+### CDK Deployment
 The project uses AWS CDK for infrastructure deployment with TypeScript definitions.
 
-#### relevant Environment variables for cdk
-```
-export CDK_DOCKER=podman   # in case you want to use podman instead of docker
-```
 
 #### 1. Standard Deployment
 
 Deploy the complete infrastructure stack:
 
 ```bash
-# If you use direnv , you can omit variables set up
 cdk deploy
 ```
 
@@ -97,10 +91,10 @@ cdk deploy --hotswap
 ```
 
 **Benefits of `--hotswap`:**
-- **Faster deployment** - Updates Lambda code directly without CloudFormation stack updates
-- **Development efficiency** - Ideal for iterative Go code changes
-- **Reduced deployment time** - From minutes to seconds for Lambda-only changes
-- **Safe for development** - Automatically falls back to standard deployment if infrastructure changes are detected
+- **Faster deployment**: Updates Lambda code directly without CloudFormation stack updates
+- **Development efficiency**: Ideal for iterative Go code changes
+- **Reduced deployment time**: From minutes to seconds for Lambda-only changes
+- **Safe for development**: Automatically falls back to standard deployment if infrastructure changes are detected
 
 ⚠️ **Important**: `--hotswap` should only be used in development environments. Always use standard `cdk deploy` for production.
 
@@ -110,3 +104,13 @@ cdk deploy --hotswap
 # Remove all deployed resources
 cdk destroy
 ```
+
+## References
+
+- **AWS Lambda Go Package Documentation**  
+  [AWS Lambda Go Package Documentation](https://docs.aws.amazon.com/lambda/latest/dg/golang-package.html)  
+  Explains the use of `lambda.norpc` build tags and why the Go binary must be named `bootstrap` for deployment.
+
+- **CDK Bundling Options for Go Lambdas**  
+  [CDK Asset Bundling Options](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_s3_assets.AssetOptions.html#bundling)  
+  Details why the compiled binary should be placed in the `/asset-output/` directory when using CDK bundling.
