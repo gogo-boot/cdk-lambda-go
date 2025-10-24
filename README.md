@@ -20,7 +20,7 @@ brew install aws-cdk
 ```
 
 ## Project Structure
-The directory structure is a mixture of AWS CDK and AWS Lambda :
+The directory structure is a mixture of AWS CDK and AWS Lambda:
 
 ```
 ├── README.md                # Project documentation
@@ -39,8 +39,8 @@ The image below illustrates the workflow:
 
 
 ### Debug on Local
-The main purpose of using SAM is for executing, debugging Lambda functions locally during development.
-However, AWS SAM is not fully supported with the Go runtime. Therefor SAM won't be used in this project.
+The main purpose of using SAM is for executing and debugging Lambda functions locally during development.
+However, AWS SAM is not fully supported with the Go runtime. Therefore, SAM won't be used in this project.
 You can work around this by implementing a `handler()` function in a separate file and calling it from `main_test.go` if you want to debug locally.
 
 ## Getting Started for Development
@@ -54,7 +54,7 @@ npm install
 ### CDK Synth
 
 Generate the CloudFormation template from the CDK code. It also builds the assets (Lambda code) and prepares everything for deployment.
-It builds Go Lambda functions using Docker or Podman to ensure a consistent build environment. The Docker image for compile is specified in `my-lambda-stack.ts`
+It builds Go Lambda functions using Docker or Podman to ensure a consistent build environment. The Docker image for compilation is specified in `my-lambda-stack.ts`.
 
 ```bash
 cdk synth
